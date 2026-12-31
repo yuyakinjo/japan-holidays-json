@@ -1,0 +1,17 @@
+{
+  "name": "japan-holidays-json",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "generate": "bun src/generate.ts",
+    "test": "bun test",
+    "verify": "bun check && bun test"
+  },
+  "dependencies": {
+    "csv-parse": "7.0.3"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0"
+  }
+}
