@@ -10,7 +10,7 @@
     "build": "decopin build",
     "generate": "bun src/generate.ts",
     "test": "bun test",
-    "verify": "bun run build && bun check && bun test"
+    "verify": "bun run build && bun lint --max-warnings 0 && bun fmt --check && bun check && bun test"
   },
   "dependencies": {
     "decopin-cli": "2026.1222.733"

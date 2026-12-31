@@ -97,7 +97,9 @@ $ ./dist/index.js check 2026-09-22 --json
 
 ```sh
 bun ci --ignore-scripts
-bun run verify                         # CLIのビルド、TypeScriptの型検査、テスト
+bun run verify                         # CLIのビルド、lint、フォーマット確認、型検査、テスト
+bun lint --fix                         # lintの問題を自動修正
+bun fmt                                # コードを整形
 bun run generate                       # 内閣府から取得して更新
 bun run generate ./syukujitsu.csv      # ダウンロード済みのCSVから更新する場合
 git diff -- holidays.json

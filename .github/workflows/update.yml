@@ -3,8 +3,8 @@ name: Update holidays
 on:
   schedule:
     # UTC 01:17 = 日本時間 10:17。毎月1日だけ定期実行の設定も更新する。
-    - cron: '17 1 1 * *'
-    - cron: '17 1 2-31 * *'
+    - cron: "17 1 1 * *"
+    - cron: "17 1 2-31 * *"
   workflow_dispatch:
 
 permissions: {}

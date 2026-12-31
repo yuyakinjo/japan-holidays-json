@@ -15,13 +15,18 @@ const firstDay = Math.min(...years) + "-01-01";
 export const lastDay = Math.max(...years) + "-12-31";
 
 export function invalid(message: string): CliError {
-  return new CliError(message, { kind: "validation", exitCode: EXIT_CODE.usage });
+  return new CliError(message, {
+    kind: "validation",
+    exitCode: EXIT_CODE.usage,
+  });
 }
 
 // 未公表の年を「祝日なし」と答えないよう、収録期間外はエラーにする。
 function assertCovered(date: string): void {
   if (date < firstDay || date > lastDay) {
-    throw invalid(date + " は収録期間外です（" + firstDay + "〜" + lastDay + "）");
+    throw invalid(
+      date + " は収録期間外です（" + firstDay + "〜" + lastDay + "）",
+    );
   }
 }
 
@@ -49,17 +54,28 @@ export function holidaysBetween(first: string, last: string): Holiday[] {
 
 /** 年・月・日のいずれかを、その期間の初日と末日にする。 */
 export function parsePeriod(text: string): { first: string; last: string } {
-  const [, year, month, day] = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(text) ?? [];
+  const [, year, month, day] =
+    /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(text) ?? [];
   try {
-    const first = Temporal.PlainDate.from([year, month ?? "01", day ?? "01"].join("-"));
-    const last = first.with({ month: month ? first.month : 12, day: day ? first.day : 31 });
+    const first = Temporal.PlainDate.from(
+      [year, month ?? "01", day ?? "01"].join("-"),
+    );
+    const last = first.with({
+      month: month ? first.month : 12,
+      day: day ? first.day : 31,
+    });
     return { first: first.toString(), last: last.toString() };
   } catch {
-    throw invalid("期間は 2026、2026-05、2026-05-03 の形で、実在する年月日にしてください: " + text);
+    throw invalid(
+      "期間は 2026、2026-05、2026-05-03 の形で、実在する年月日にしてください: " +
+        text,
+    );
   }
 }
 
 export function formatDate(date: string): string {
-  const weekday = Temporal.PlainDate.from(date).toLocaleString("ja-JP", { weekday: "short" });
+  const weekday = Temporal.PlainDate.from(date).toLocaleString("ja-JP", {
+    weekday: "short",
+  });
   return date + "（" + weekday + "）";
 }

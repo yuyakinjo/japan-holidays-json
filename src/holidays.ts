@@ -13,7 +13,10 @@ function normalizeDate(value: string): string {
   if (!/^\d{4}\/\d{1,2}\/\d{1,2}$/.test(value)) {
     throw new Error("日付の形式が不正です");
   }
-  const iso = value.split("/").map((part) => part.padStart(2, "0")).join("-");
+  const iso = value
+    .split("/")
+    .map((part) => part.padStart(2, "0"))
+    .join("-");
   // 2月30日などが翌月に繰り上がるケースも検出する。
   const date = new Date(iso + "T00:00:00Z");
   if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== iso) {
@@ -37,8 +40,10 @@ export function parseHolidays(bytes: Uint8Array): Holidays {
   }
   if (rows.length === 0) throw new Error("祝日データが空です");
   // 配布CSVは引用符のない2列。形式が変わったら、誤読せずに止める。
-  if (text.includes('"')) throw new Error("引用符を含むCSVには対応していません");
-  if (rows.some((row) => row.length !== 2)) throw new Error("CSVの列数が2ではありません");
+  if (text.includes('"'))
+    throw new Error("引用符を含むCSVには対応していません");
+  if (rows.some((row) => row.length !== 2))
+    throw new Error("CSVの列数が2ではありません");
 
   const holidays = new Map<string, string>();
   for (const [rawDate = "", name = ""] of rows) {
@@ -50,7 +55,9 @@ export function parseHolidays(bytes: Uint8Array): Holidays {
     holidays.set(date, name);
   }
 
-  return Object.fromEntries([...holidays].sort(([a], [b]) => a.localeCompare(b)));
+  return Object.fromEntries(
+    [...holidays].sort(([a], [b]) => a.localeCompare(b)),
+  );
 }
 
 // 配布ファイルの途中切れや、前年までの古いファイルへの巻き戻りを検知する。
@@ -60,7 +67,9 @@ export function checkCoverage(next: Holidays, previous: Holidays): void {
   const lastYear = Math.max(...dates.map((date) => Number(date.slice(0, 4))));
   for (let year = 1955; year <= lastYear; year++) {
     if (!next[year + "-01-01"] || !next[year + "-11-23"]) {
-      throw new Error(year + "年のデータが不完全です。元のCSVを確認してください");
+      throw new Error(
+        year + "年のデータが不完全です。元のCSVを確認してください",
+      );
     }
   }
 }
