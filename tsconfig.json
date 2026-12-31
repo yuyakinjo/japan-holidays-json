@@ -4,10 +4,13 @@
     "module": "Preserve",
     "moduleResolution": "Bundler",
     "types": ["bun"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "decopin-cli/jsx",
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true
   },
-  "include": ["src/**/*.ts", "test/**/*.ts"]
+  "include": ["app/**/*", "src/**/*.ts", "test/**/*.ts", ".decopin/types.d.ts"]
 }

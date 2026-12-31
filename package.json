@@ -3,13 +3,18 @@
   "private": true,
   "type": "module",
   "packageManager": "bun@1.5.0",
+  "bin": {
+    "japan-holidays-json": "./dist/index.js"
+  },
   "scripts": {
+    "build": "decopin build",
     "generate": "bun src/generate.ts",
     "test": "bun test",
-    "verify": "bun check && bun test"
+    "verify": "bun run build && bun check && bun test"
   },
   "dependencies": {
-    "csv-parse": "7.0.3"
+    "csv-parse": "7.0.3",
+    "decopin-cli": "2026.1222.733"
   },
   "devDependencies": {
     "@types/bun": "1.5.0"

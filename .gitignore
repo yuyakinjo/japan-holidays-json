@@ -1,4 +1,6 @@
 node_modules/
+dist/
+.decopin/
 coverage/
 .DS_Store
 .env
