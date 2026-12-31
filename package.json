@@ -13,7 +13,6 @@
     "verify": "bun run build && bun check && bun test"
   },
   "dependencies": {
-    "csv-parse": "7.0.3",
     "decopin-cli": "2026.1222.733"
   },
   "devDependencies": {

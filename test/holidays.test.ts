@@ -29,18 +29,27 @@ test("内閣府CSVの先頭行と元日をShift_JISから読み取る", () => {
   expect(parseHolidays(bytes)).toEqual({ "1955-01-01": "元日" });
 });
 
-test("UTF-8 BOM、引用符、空行、うるう日を処理し、名称を保って日付順に並べる", () => {
-  const text = "\uFEFF" + header + '\r\n2026/9/22,休日\r\n\r\n"2024/02/29","例, ""テスト"""\r\n';
+test("UTF-8 BOM、空行、前後の空白、うるう日を処理し、名称を保って日付順に並べる", () => {
+  const text = "\uFEFF" + header + "\r\n2026/9/22,休日\r\n\r\n 2024/02/29 , 例 テスト \r\n";
   const days = parseHolidays(Buffer.from(text));
   expect(Object.keys(days)).toEqual(["2024-02-29", "2026-09-22"]);
-  expect(days["2024-02-29"]).toBe('例, "テスト"');
+  expect(days["2024-02-29"]).toBe("例 テスト");
   expect(days["2026-09-22"]).toBe("休日");
+});
+
+test.each(["\n", "\r\n", "\r"])("改行コード %j を読み取る", (newline) => {
+  const text = [header, "2026/1/1,元日", "2026/5/3,憲法記念日", ""].join(newline);
+  expect(parseHolidays(Buffer.from(text))).toEqual({
+    "2026-01-01": "元日",
+    "2026-05-03": "憲法記念日",
+  });
 });
 
 test.each([
   ["HTML", Buffer.from("<html>Not found</html>")],
   ["ヘッダーのみ", csv()],
   ["列数の変更", csv("2026/1/1,元日,別の列")],
+  ["引用符", csv('2026/1/1,"元日"')],
   ["日付の書式違い", csv("2026-01-01,元日")],
   ["平年の2月29日", csv("2026/2/29,休日")],
   ["存在しない月", csv("2026/13/1,休日")],

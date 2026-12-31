@@ -1,5 +1,3 @@
-import { parse } from "csv-parse/sync";
-
 export type Holidays = Record<string, string>;
 
 function decode(bytes: Uint8Array): string {
@@ -25,10 +23,11 @@ function normalizeDate(value: string): string {
 }
 
 export function parseHolidays(bytes: Uint8Array): Holidays {
-  const [header, ...rows] = parse(decode(bytes), {
-    skip_empty_lines: true,
-    trim: true,
-  });
+  const text = decode(bytes);
+  const [header, ...rows] = text
+    .split(/\r\n|\r|\n/)
+    .filter((line) => line.trim() !== "")
+    .map((line) => line.split(",").map((field) => field.trim()));
   if (
     header?.length !== 2 ||
     header[0] !== "国民の祝日・休日月日" ||
@@ -37,11 +36,13 @@ export function parseHolidays(bytes: Uint8Array): Holidays {
     throw new Error("内閣府の祝日CSVのヘッダーと一致しません");
   }
   if (rows.length === 0) throw new Error("祝日データが空です");
+  // 配布CSVは引用符のない2列。形式が変わったら、誤読せずに止める。
+  if (text.includes('"')) throw new Error("引用符を含むCSVには対応していません");
+  if (rows.some((row) => row.length !== 2)) throw new Error("CSVの列数が2ではありません");
 
   const holidays = new Map<string, string>();
-  for (const [rawDate, rawName] of rows) {
-    const date = normalizeDate(rawDate?.trim() ?? "");
-    const name = rawName?.trim();
+  for (const [rawDate = "", name = ""] of rows) {
+    const date = normalizeDate(rawDate);
     if (!name || /[\p{Cc}\uFFFD]/u.test(name)) {
       throw new Error("祝日名が不正です " + date);
     }
