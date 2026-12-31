@@ -6,6 +6,7 @@
       "name": "japan-holidays-json",
       "dependencies": {
         "csv-parse": "7.0.3",
+        "decopin-cli": "2026.1222.733",
       },
       "devDependencies": {
         "@types/bun": "1.5.0",
@@ -21,6 +22,10 @@
 
     "csv-parse": ["csv-parse@7.0.3", "", {}, "sha512-YFd3QM/yo17vH91L1IOZuvl09zM0zEEtdfTcOCKWcMdM++MNaQSyp09slXyFCLaPXvHstQFx/xC8myiFHSMUvw=="],
 
+    "decopin-cli": ["decopin-cli@2026.1222.733", "", { "dependencies": { "valibot": "^1.6.0" }, "bin": { "decopin": "lib/cli/bin.js" } }, "sha512-AVvXWf/Uq0NbHQT7AbWnsJBZlj0pobT9tqiX7qdXFFUddoZdw06y4lmoNZ76wwgt0N2/dINSz7R3779hcyUFQQ=="],
+
     "undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
+
+    "valibot": ["valibot@1.6.0", "", { "peerDependencies": { "typescript": ">=5" }, "optionalPeers": ["typescript"] }, "sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ=="],
   }
 }

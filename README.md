@@ -1,6 +1,6 @@
 # Japan Holidays JSON
 
-[内閣府「国民の祝日」](https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html) のCSVを、日付で検索できるJSONに変換しています。1955年から内閣府が公表済みの年までを収録し、将来の予測日は含めていません。
+[内閣府「国民の祝日」](https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html) のCSVを、日付で検索できるJSONに変換しています。1955年から内閣府が公表済みの年までを収録し、将来の予測日は含めていません。同じデータを検索する [CLI と MCP サーバー](#cli) もあります。
 
 **[holidays.json を取得する](https://raw.githubusercontent.com/yuyakinjo/japan-holidays-json/main/holidays.json)** · [変更履歴](https://github.com/yuyakinjo/japan-holidays-json/commits/main/holidays.json) · [更新の実行履歴](https://github.com/yuyakinjo/japan-holidays-json/actions/workflows/update.yml)
 
@@ -31,6 +31,50 @@ console.log(holidays[date]); // "休日"
 - 通常の土日は収録対象外です。未公表の年にもキーがないため、範囲外の日付については平日と判定できません。
 - `main` のデータは更新PRのマージ後に変わります。特定の版を使い続ける場合は、取得URLの `main` をコミットSHAに置き換えてください。
 
+## CLI
+
+[decopin-cli](https://github.com/yuyakinjo/decopin-cli) で作ったコマンドで、祝日・休日を検索できます。実行には [Bun](https://bun.com/) が必要です。
+
+```sh
+bun ci --ignore-scripts
+bun run build
+./dist/index.js check 2026-09-22       # その日が祝日・休日か
+./dist/index.js list 2026              # 年の一覧
+./dist/index.js list 2026-05           # 月の一覧
+./dist/index.js list 2026-04 2027-03   # 期間の一覧（両端の月を含む）
+./dist/index.js next 2026-09-21 -n 3   # 基準日より後の3件（当日は含まない）
+```
+
+日付を省略すると、`check` と `next` は日本時間の今日、`list` は今年を対象にします。`--json` を付けると、プログラムから扱いやすい形で出力します。
+
+```console
+$ ./dist/index.js check 2026-09-22 --json
+{
+  "date": "2026-09-22",
+  "holiday": true,
+  "name": "休日"
+}
+```
+
+- 祝日・休日でない日は `holiday` が `false`、`name` が `null` です。`list` と `next` は `date` と `name` を持つオブジェクトの配列を返します。
+- 収録期間外の日付は「祝日ではない」と答えず、終了コード2で失敗します。
+- 祝日データはビルド時に組み込みます。`holidays.json` の更新後は `bun run build` をやり直してください。
+
+### MCP サーバー
+
+同じコマンドを、MCP のツール `check`・`list`・`next` として AI エージェントから呼び出せます。
+
+```json
+{
+  "mcpServers": {
+    "japan-holidays": {
+      "command": "bun",
+      "args": ["/path/to/japan-holidays-json/dist/index.js", "__mcp"]
+    }
+  }
+}
+```
+
 ## 自動更新
 
 [Update holidays](.github/workflows/update.yml) が毎日 **日本時間10時17分** に実行されます。手動で確認する場合は [Actions](https://github.com/yuyakinjo/japan-holidays-json/actions/workflows/update.yml) で **Run workflow** を選び、`main` を指定します。
@@ -53,7 +97,7 @@ console.log(holidays[date]); // "休日"
 
 ```sh
 bun ci --ignore-scripts
-bun run verify                         # TypeScriptの型検査とテスト
+bun run verify                         # CLIのビルド、TypeScriptの型検査、テスト
 bun run generate                       # 内閣府から取得して更新
 bun run generate ./syukujitsu.csv      # ダウンロード済みのCSVから更新する場合
 git diff -- holidays.json
